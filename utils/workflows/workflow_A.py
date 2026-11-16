@@ -4,6 +4,7 @@ from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from crewai import Agent, Task, Crew, Process
 from tqdm import tqdm
 import os
+import time
 
 # Project Config
 from pathlib import Path
@@ -44,7 +45,7 @@ from crewai.tools import tool
 
 search_tool = search_searxng
 
-@tool("FinBERT Sentiment Analysis")
+@tool("BERT Sentiment Analysis")
 def sentiment_tool(text: str, model_type: str = "bert") -> str:
     """Analyze the sentiment of a news article text using FinBERT or BERT. Returns label and confidence score."""
     return str(analyze_sentiment(text, model_type))
@@ -58,12 +59,14 @@ def _spy(tool_obj):
     original = tool_obj.func
 
     def wrapper(*args, **kwargs):
+        t0 = time.perf_counter()
         output = original(*args, **kwargs)
         TOOL_CALL_LOG.append({
             "tool": tool_obj.name,
             "args": args,
             "kwargs": kwargs,
             "output": str(output),
+            "duration_s": time.perf_counter() - t0,
         })
         return output
 
@@ -122,7 +125,7 @@ task_gathering = Task(
 task_sentiment = Task(
     description=(
         "For each news article gathered about '{topic}', call the analyze_sentiment function "
-        "(imported from utils.tools.sentiment_tool) on its text using model_type='finbert'. "
+        "(imported from utils.tools.sentiment_tool) on its text using model_type='bert'. "
         "Aggregate the results into an overall sentiment summary. Complete the task fully without asking the user for confirmation or choices; if information is missing, state the limitation explicitly in the output and continue anyway."
     ),
     expected_output=(

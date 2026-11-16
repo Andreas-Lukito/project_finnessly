@@ -4,6 +4,7 @@ from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from crewai import Agent, Task, Crew, Process
 from tqdm import tqdm
 import os
+import time
 
 # Project Config
 from pathlib import Path
@@ -58,12 +59,14 @@ def _spy(tool_obj):
     original = tool_obj.func
 
     def wrapper(*args, **kwargs):
+        t0 = time.perf_counter()
         output = original(*args, **kwargs)
         TOOL_CALL_LOG.append({
             "tool": tool_obj.name,
             "args": args,
             "kwargs": kwargs,
             "output": str(output),
+            "duration_s": time.perf_counter() - t0,
         })
         return output
 
