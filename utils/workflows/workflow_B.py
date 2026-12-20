@@ -37,7 +37,7 @@ from crewai import LLM
 
 # LLM Config
 llm = LLM(
-    model="openai/gpt-5-mini"
+    model="openai/gpt-6-luna"
 )
 
 # Tools
